@@ -92,11 +92,18 @@ function get_authentificated_user(
 
     if ($isTokenValid) {
 
-        $stmt = $pdo->query(
+        $stmt = $pdo->prepare(
             "
-                INSERT INTO api_tokens (last_used_at)
-                VALUES (CURRENT_TIMESTAMP);
+                UPDATE api_tokens
+                SET last_used_at = CURRENT_TIMESTAMP
+                WHERE id = :token_id;
             "
+        );
+
+        $stmt->execute(
+            [
+                "token_id" => $tokenDbData["id"]
+            ]
         );
 
         return [

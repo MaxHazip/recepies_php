@@ -26,7 +26,7 @@ if (
 
     if ($method == "GET") {
 
-        $currentUser = require_user(pdo: $pdo);
+        $currentUser = get_authentificated_user(pdo: $pdo);
 
         $stmt = $pdo->query(
             "
