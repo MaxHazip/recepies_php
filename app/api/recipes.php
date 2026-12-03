@@ -42,7 +42,7 @@ if (
                     r.updated_at
                 FROM recipes AS r
                 INNER JOIN categories AS c
-                    ON r.category_id = categories.id
+                    ON r.category_id = c.id
                 WHERE deleted_at IS NULL;
             "
         );

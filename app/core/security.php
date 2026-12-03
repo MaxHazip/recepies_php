@@ -32,7 +32,7 @@ function get_authentificated_user(
             [
                 "message" => "Token is missing"
             ],
-            404
+            401
         );
 
     }

@@ -21,6 +21,9 @@ $options = [
 try {
 
     $pdo = new PDO($dsn, $dbUser, $userPassword, $options);
+
+    $pdo->exec("SET time_zone = '+00:00'");
+
     return $pdo;
 
 } catch (PDOException $e) {
