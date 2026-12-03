@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . "/../core/helper.php";
+require_once __DIR__ . "/../core/security.php";
 
 $path = parse_url(
     $_SERVER["REQUEST_URI"],
@@ -14,16 +15,22 @@ if (
     require __DIR__ . "/auth.php";
     return true;
 
+} else if (
+    $path == "/recipe-api/recipes"
+) {
+
+    
+
+    require __DIR__ . "/recipes.php";
+    return true;
+
 }
 
-http_response_code(404);
-header("Content-Type: application/json; charset=utf-8");
-
-echo json_encode(
+sendjson(
     [
         "message" => "Route not found"
     ],
-    JSON_UNESCAPED_LINE_TERMINATORS
+    404
 );
 
 return true;

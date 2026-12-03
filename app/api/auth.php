@@ -1,10 +1,6 @@
 <?php
 require_once __DIR__ . "/../core/helper.php";
-
-$path = parse_url(
-    $_SERVER["REQUEST_URI"],
-    PHP_URL_PATH
-);
+require_once __DIR__ . "/recepies_router.php"; 
 
 
 $method = $_SERVER["REQUEST_METHOD"];
@@ -183,7 +179,10 @@ if (
             if ($code === 1062) {
                 sendjson(
                     [
-                        "message" => "This email is currently in use"
+                        "message" => "Invalid data",
+                        "errors" => [
+                            "email" => ["This email is currently in use"]
+                        ]
                     ],
                     422
                 );
