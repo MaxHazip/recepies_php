@@ -65,9 +65,12 @@ function validate_data(
             $hasUpperCase = preg_match('/[A-Z]/', $data["password"]);
             $hasSpecial = preg_match('/[#_$-]/', $data["password"]);
 
+            $isCorrect = preg_match('/^(?=.*[A-Z])(?=.*[a-z])(?=.*[#_\$-])[A-Za-z#_$-]$/', $data["password"]);
+
             if (!$hasLowerCase) $errors["password"][] = "Field password has no lower case char";
             if (!$hasUpperCase) $errors["password"][] = "Field password has no upper case char";
             if (!$hasSpecial) $errors["password"][] = "Field password has no special char";
+            if (!$isCorrect) $errors["password"][] = "Field password does not conform to the form";
             if (mb_strlen($data["password"]) < 5) $errors["password"][] = "Field password must be at least 5 characters long";
 
         }
@@ -179,7 +182,7 @@ if (
             if ($code === 1062) {
                 sendjson(
                     [
-                        "message" => "Invalid data",
+                        "message" => "Invalid fields",
                         "errors" => [
                             "email" => ["This email is currently in use"]
                         ]
@@ -223,7 +226,7 @@ if (
         header("Allow: " . join(", ", $allowed_auth_methods));
         sendjson(
             [
-                "message" => "Method now allowed"
+                "message" => "Method not allowed"
             ],
             405
         );
@@ -264,7 +267,7 @@ if (
 
         $user = $stmt->fetch();
 
-        $hashed_password = password_hash("justFakePassword", PASSWORD_DEFAULT);
+        $hashed_password = "$2y$12\$LDBJYA4tgZ5kgZddC88vKOvZkLUQ.OButmRxyU1ABrCp5hz3ObrQC";
 
         if ($user) {
 

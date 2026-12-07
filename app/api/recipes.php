@@ -14,7 +14,7 @@ if (
 
     if (!in_array($method, $recepiesMethods, true)) {
         
-        header("Allow" . join(", ", $recepiesMethods));
+        header("Allow:" . join(", ", $recepiesMethods));
 
         sendjson(
             [
@@ -26,7 +26,7 @@ if (
 
     if ($method == "GET") {
 
-        $currentUser = get_authentificated_user(pdo: $pdo);
+        $currentUser = require_user(pdo: $pdo);
 
         $stmt = $pdo->query(
             "

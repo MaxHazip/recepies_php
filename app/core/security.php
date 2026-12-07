@@ -1,12 +1,23 @@
 <?php
 
-function get_bearer_token(): ?string {
+function get_bearer_token(): string | array | null {
 
     $authorization = $_SERVER["HTTP_AUTHORIZATION"] ?? null;
 
+    if (!$authorization) {
+
+        sendjson(
+            [
+                "message" => "Header is missing"
+            ],
+            404
+        );
+
+    }
+
     if (
         preg_match(
-            "#^(Bearer|bearer) ([1-9][0-9]*\|[a-f0-9]{64})$#",
+            "#^(?i:bearer) ([1-9][0-9]*\|[a-f0-9]{64})$#",
             $authorization,
             $matches
         )
@@ -20,7 +31,7 @@ function get_bearer_token(): ?string {
 
 }
 
-function get_authentificated_user(
+function get_authenticated_user(
     PDO $pdo
 ): ?array {
 
@@ -30,7 +41,7 @@ function get_authentificated_user(
 
         sendjson(
             [
-                "message" => "Token is missing"
+                "message" => "Unauthenticated"
             ],
             401
         );
@@ -73,9 +84,9 @@ function get_authentificated_user(
 
         sendjson(
             [
-                "message" => "Token in db is missing"
+                "message" => "Unauthenticated"
             ],
-            404
+            401
         );
 
     }
@@ -116,7 +127,7 @@ function get_authentificated_user(
 
     sendjson(
         [
-            "message" => "Token is not valid"
+            "message" => "Unauthenticated"
         ],
         401
     );
@@ -127,9 +138,9 @@ function require_user(
     PDO $pdo
 ): ?array {
 
-    $current_user = get_authentificated_user(pdo: $pdo);
+    $current_user = get_authenticated_user(pdo: $pdo);
 
-    if ($current_user["role"] == "admin") {
+    if ($current_user["role"] == "user") {
 
         return $current_user;
 
@@ -137,7 +148,7 @@ function require_user(
 
     sendjson(
         [
-            "message" => "You have no rights for this operation"
+            "message" => "Forbidden for you"
         ],
         403
     );
