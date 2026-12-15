@@ -18,7 +18,10 @@ if (
     return true;
 
 } else if (
-    $path == "/recipe-api/recipes"
+    preg_match(
+        "#^/recipe-api/recipes#",
+        $path
+    )
 ) {
 
     

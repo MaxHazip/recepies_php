@@ -3,18 +3,24 @@
 require_once __DIR__ . "/../core/helper.php";
 require_once __DIR__ . "/recepies_router.php";
 require_once __DIR__ . "/../core/database.php";
+require_once __DIR__ . "/../services/recipe_service.php";
 
 $method = $_SERVER["REQUEST_METHOD"];
 
-$recepiesMethods = ["GET"];
+$recipesMethods = ["GET"];
+$recipeMethods = ["GET"];
 
 if (
-    $path == "/recipe-api/recipes"
+    preg_match(
+        "#^/recipe-api/recipes$#",
+        $path,
+        $matches
+    )
 ) {
 
-    if (!in_array($method, $recepiesMethods, true)) {
+    if (!in_array($method, $recipesMethods, true)) {
         
-        header("Allow:" . join(", ", $recepiesMethods));
+        header("Allow:" . join(", ", $recipesMethods));
 
         sendjson(
             [
@@ -28,7 +34,27 @@ if (
 
         $currentUser = require_user(pdo: $pdo);
 
-        $stmt = $pdo->query(
+        $errors = validate_params();
+
+        if ($errors) {
+
+            sendjson(
+                [
+                    "message" => "Invalid fields",
+                    "errors" => $errors
+                ],
+                422
+            );
+
+        }
+
+        $forSelect = get_params();
+
+        $where = implode(" AND ", $forSelect["conditions"]);
+
+        $sort = $forSelect["sort"];
+
+        $stmt = $pdo->prepare(
             "
                 SELECT
                     r.id AS id,
@@ -43,19 +69,106 @@ if (
                 FROM recipes AS r
                 INNER JOIN categories AS c
                     ON r.category_id = c.id
-                WHERE deleted_at IS NULL;
+                LEFT JOIN recipe_images AS ri
+                    ON ri.recipe_id = r.id
+                    AND ri.is_default = 1
+                WHERE $where
+                ORDER BY $sort
+                LIMIT :per_page OFFSET :offset;
             "
         );
 
-        $recepies = $stmt->fetchAll();
+        foreach($forSelect["params"] as $key => $value) {
+
+            $stmt->bindValue(
+                ":" . $key,
+                $value,
+                is_int($value) ? PDO::PARAM_INT : PDO::PARAM_STR
+            );  
+
+
+        }
+
+        $stmt->execute();
+
+        $recipes = $stmt->fetchAll();
+
+        $stmtCount = $pdo->prepare(
+            "
+                SELECT COUNT(*)
+                FROM recipes AS r
+                WHERE $where
+            "
+        );
+
+        foreach($forSelect["params"] as $key => $value) {
+
+            if ($key !== "per_page" && $key !== "offset") {
+
+                $stmtCount->bindValue(
+                    ":" . $key,
+                    $value,
+                    is_int($value) ? PDO::PARAM_INT : PDO::PARAM_STR
+                );  
+            
+            }
+
+        }
+
+        $stmtCount->execute();
+
+        $recipesCount = $stmt->fetchColumn();
+
+        $toSend = pagination_data(
+            data: $forSelect["params"], 
+            recipesCount: $recipesCount, 
+            recipes: $recipes, 
+            page: $forSelect["page"]
+        );
 
         sendjson(
-            [
-                "data" => $recepies
-            ],
+            $toSend,
             200
         );
 
     }
+
+}
+
+if (
+    preg_match(
+        "#^/recipe-api/recipes/([1-9][0-9]*)$#",
+        $path,
+        $matches
+    )
+) {
+
+    if (!in_array($method, $recipeMethods, true)) {
+        
+        header("Allow:" . join(", ", $recipeMethods));
+
+        sendjson(
+            [
+                "message" => "Method not allowed"
+            ],
+            405
+        );
+    }
+
+    if ($method === "GET") {
+
+        $currentUser = require_user(pdo: $pdo);
+
+        $recipeId = $matches[1];
+
+        $recipe = get_recipe_by_id(recipe_id: $recipeId, pdo: $pdo);
+
+        sendjson(
+            $recipe,
+            200
+        );
+
+    }
+
 
 }

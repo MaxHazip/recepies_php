@@ -1,17 +1,14 @@
 <?php
 
-function get_bearer_token(): string | array | null {
+function get_bearer_token(): ?string {
 
     $authorization = $_SERVER["HTTP_AUTHORIZATION"] ?? null;
 
     if (!$authorization) {
 
-        sendjson(
-            [
-                "message" => "Header is missing"
-            ],
-            404
-        );
+        if (!$authorization) {
+            return null;
+        }
 
     }
 
@@ -23,7 +20,7 @@ function get_bearer_token(): string | array | null {
         )
     ) {
 
-        return $matches[2];
+        return $matches[1];
 
     }
 

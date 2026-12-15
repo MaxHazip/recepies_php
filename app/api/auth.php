@@ -65,7 +65,7 @@ function validate_data(
             $hasUpperCase = preg_match('/[A-Z]/', $data["password"]);
             $hasSpecial = preg_match('/[#_$-]/', $data["password"]);
 
-            $isCorrect = preg_match('/^(?=.*[A-Z])(?=.*[a-z])(?=.*[#_\$-])[A-Za-z#_$-]$/', $data["password"]);
+            $isCorrect = preg_match('/^[A-Za-z0-9#_$-]+$/', $data["password"]);
 
             if (!$hasLowerCase) $errors["password"][] = "Field password has no lower case char";
             if (!$hasUpperCase) $errors["password"][] = "Field password has no upper case char";
