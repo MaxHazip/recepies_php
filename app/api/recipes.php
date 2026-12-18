@@ -34,7 +34,9 @@ if (
 
         $currentUser = require_user(pdo: $pdo);
 
-        $errors = validate_params();
+        $queryParams = get_query_params();
+
+        $errors = validate_params(queryParams: $queryParams);
 
         if ($errors) {
 
@@ -48,7 +50,7 @@ if (
 
         }
 
-        $forSelect = get_params();
+        $forSelect = get_params(queryParams: $queryParams);
 
         $where = implode(" AND ", $forSelect["conditions"]);
 
@@ -65,7 +67,10 @@ if (
                     r.difficulty,
                     r.price,
                     r.created_at,
-                    r.updated_at
+                    r.updated_at,
+                    ri.original_path,
+                    ri.image_path,
+                    ri.thumbnail_path
                 FROM recipes AS r
                 INNER JOIN categories AS c
                     ON r.category_id = c.id
@@ -88,6 +93,18 @@ if (
 
 
         }
+
+        $stmt->bindValue(
+            ":per_page",
+            $forSelect["per_page"],
+            PDO::PARAM_INT
+        );
+
+        $stmt->bindValue(
+            ":offest",
+            $forSelect["offset"],
+            PDO::PARAM_INT
+        );
 
         $stmt->execute();
 
@@ -117,13 +134,14 @@ if (
 
         $stmtCount->execute();
 
-        $recipesCount = $stmt->fetchColumn();
+        $recipesCount = $stmtCount->fetchColumn();
 
         $toSend = pagination_data(
             data: $forSelect["params"], 
             recipesCount: $recipesCount, 
             recipes: $recipes, 
-            page: $forSelect["page"]
+            page: $forSelect["page"],
+            per_page: $forSelect["per_page"]
         );
 
         sendjson(

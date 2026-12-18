@@ -1,62 +1,77 @@
 <?php
 
-function validate_params() {
+function get_query_params() {
+
+    return [
+
+        "page" => $_GET["page"] ?? 1,
+        "per_page" => $_GET["per_page"] ?? 5,
+        "category_id" => $_GET["category_id"] ?? null,
+        "difficulty" => $_GET["difficulty"] ?? null,
+        "time_min" => $_GET["time_min"] ?? null,
+        "time_max" => $_GET["time_max"] ?? null,
+        "price_min" => $_GET["price_min"] ?? null,
+        "price_max" => $_GET["price_max"] ?? null,
+        "sort" => $_GET["sort"] ?? null 
+
+    ];
+
+}
+
+function validate_params(
+    array $queryParams
+) {
 
     $errors = [];
 
-    if (!isset($_GET["page"])) {
+    if ($queryParams["page"] === null) {
 
         $errors["page"][] = "No page parametr";
 
-    } else if (!is_numeric($_GET["page"])) {
+    } else if (!filter_var($queryParams["page"], FILTER_VALIDATE_INT)) {
 
         $errors["page"][] = "Is not numeric";
 
-    } else if ((int)$_GET["page"] < 1) {
+    } else if ((int)$queryParams["page"] < 1) {
 
         $errors["page"][] = "Is less than 1";
 
     }
 
-    if (!isset($errors["page"])) {
 
-
-
-    }
-
-    if (!isset($_GET["per_page"])) {
+    if ($queryParams["per_page"] === null) {
 
         $errors["per_page"][] = "No per page parametr";
 
-    } else if (!is_numeric($_GET["per_page"])) {
+    } else if (!filter_var($queryParams["per_page"], FILTER_VALIDATE_INT)) {
 
         $errors["per_page"][] = "Per page parametr is not numeric";
 
-    } else if ((int)$_GET["per_page"] < 1 || (int)$_GET["per_page"] > 100) {
+    } else if ((int)$queryParams["per_page"] < 1 || (int)$queryParams["per_page"] > 100) {
 
         $errors["per_page"][] = "Per page parametr must be more than 1 and less than 100";
 
     }
 
-    if (isset($_GET["category_id"])) {
-        if (!is_numeric($_GET["category_id"])) {
+    if ($queryParams["category_id"] !== null) {
+        if (!filter_var($queryParams["category_id"], FILTER_VALIDATE_INT)) {
 
             $errors["category_id"][] = "Category id is not numeric";
 
-        } else if ((int)$_GET["category_id"] <= 0) {
+        } else if ((int)$queryParams["category_id"] <= 0) {
 
             $errors["category_id"][] = "Category id must must be more than 0";
 
         }
     }
 
-    if (isset($_GET["difficulty"])) {
+    if ($queryParams["difficulty"] !== null) {
 
-        if (!is_string($_GET["difficulty"])) {
+        if (!is_string($queryParams["difficulty"])) {
 
             $errors["difficulty"][] = "Difficulty is not a string";
 
-        } else if (!in_array($_GET["difficulty"], ["легко", "средне", "сложно"])) {
+        } else if (!in_array($queryParams["difficulty"], ["легко", "средне", "сложно"])) {
 
             $errors["difficulty"][] = "Invalid difficulty value";
 
@@ -67,16 +82,16 @@ function validate_params() {
     $time_min_correct = false;
     $time_max_correct = false;
 
-    if (isset($_GET["time_min"])) {
+    if ($queryParams["time_min"] !== null) {
 
         $time_min_correct = true;
 
-        if (!is_numeric($_GET("time_min"))) {
+        if (!filter_var($queryParams["time_min"], FILTER_VALIDATE_INT)) {
 
             $errors["time_min"][] = "Time min is not a string";
             $time_min_correct = false;
 
-        } else if ((int)$_GET("time_min") < 0) {
+        } else if ((int)$queryParams["time_min"] < 0) {
 
             $errors["time_min"][] = "Time min must be 0 or more";
             $time_min_correct = false;
@@ -85,17 +100,17 @@ function validate_params() {
 
     }
 
-    if (isset($_GET["time_max"])) {
+    if ($queryParams["time_max"] !== null) {
 
         $time_max_correct = true;
 
-        if (!is_numeric($_GET("time_max"))) {
+        if (!filter_var($queryParams["time_max"], FILTER_VALIDATE_INT)) {
 
             $errors["time_max"][] = "Time max is not a string";
 
             $time_max_correct = false;
 
-        } else if ((int)$_GET("time_max") < 0) {
+        } else if ((int)$queryParams["time_max"] < 0) {
 
             $errors["time_max"][] = "Time max must be 0 or more";
 
@@ -107,7 +122,7 @@ function validate_params() {
 
     if ($time_max_correct && $time_min_correct) {
 
-        if ((int)$_GET["time_min"] > (int)$_GET["time_max"]) {
+        if ((int)$queryParams["time_min"] > (int)$queryParams["time_max"]) {
 
             $errors["time_max"][] = "Time min is more than time max";
             $errors["time_min"][] = "Time min is more than time max";
@@ -119,17 +134,17 @@ function validate_params() {
     $price_min_correct = false;
     $price_max_correct = false;
 
-    if (isset($_GET["price_min"])) {
+    if ($queryParams["price_min"] !== null) {
 
         $price_min_correct = true;
 
-        if (!is_numeric($_GET("price_min"))) {
+        if (!filter_var($queryParams["price_min"], FILTER_VALIDATE_FLOAT)) {
 
             $price_min_correct = false;
 
             $errors["price_min"][] = "Time max is not a string";
 
-        } else if ((int)$_GET("price_min") < 0) {
+        } else if ((float)$queryParams["price_min"] < 0) {
 
             $price_min_correct = false;
 
@@ -139,17 +154,17 @@ function validate_params() {
 
     }
     
-    if (isset($_GET["price_max"])) {
+    if ($queryParams["price_max"] !== null) {
 
         $price_max_correct = true;
 
-        if (!is_numeric($_GET("price_max"))) {
+        if (!filter_var($queryParams["price_max"], FILTER_VALIDATE_FLOAT)) {
 
             $price_max_correct = false;
 
             $errors["price_max"][] = "Time max is not a string";
 
-        } else if ((int)$_GET("price_max") < 0) {
+        } else if ((float)$queryParams["price_max"] < 0) {
 
             $price_max_correct = false;
 
@@ -161,7 +176,7 @@ function validate_params() {
 
     if ($price_min_correct && $price_max_correct) {
 
-        if ((int)$_GET["price_min"] > (int)$_GET["price_max"]) {
+        if ((float)$queryParams["price_min"] > (float)$queryParams["price_max"]) {
 
             $errors["price_max"][] = "Price min is more than price max";
             $errors["price_min"][] = "Price min is more than price max";
@@ -170,13 +185,13 @@ function validate_params() {
 
     }
 
-    if (isset($_GET["sort"])) {
+    if ($queryParams["sort"] !== null) {
 
-        if (!is_string($_GET["sort"])) {
+        if (!is_string($queryParams["sort"])) {
 
             $errors["sort"][] = "Sort is not a string";
 
-        } else if (!in_array($_GET["sort"], ["newest_desc", "newest_asc", "time_asc", "time_desc"])) {
+        } else if (!in_array($queryParams["sort"], ["newest_desc", "newest_asc", "time_asc", "time_desc"])) {
 
             $errors["sort"][] = "Invalid sort value";
 
@@ -188,7 +203,9 @@ function validate_params() {
 
 }
 
-function get_params() {
+function get_params(
+    array $queryParams
+) {
 
     $conditions = [
             "r.deleted_at IS NULL"
@@ -196,73 +213,75 @@ function get_params() {
 
     $params = [];
 
-    $params["per_page"] = $_GET["per_page"];
-    $params["offset"] = ($_GET["page"] - 1) * $_GET["per_page"]; 
+    $per_page = (int)$queryParams["per_page"];
+    $offset = ((int)$queryParams["page"] - 1) * (int)$queryParams["per_page"]; 
 
-    if (isset($_GET["category_id"])) {
+    if ($queryParams["category_id"] !== null) {
 
         $conditions[] = "r.category_id = :category_id";
 
-        $params["category_id"] = $_GET["category_id"];
+        $params["category_id"] = (int)$queryParams["category_id"];
 
     }
 
-    if (isset($_GET["difficulty"])) {
+    if ($queryParams["difficulty"] !== null) {
 
         $conditions[] = "r.difficulty = :difficulty";
 
-        $params["difficulty"] = $_GET["difficulty"];
+        $params["difficulty"] = (int)$queryParams["difficulty"];
 
     }
 
-    if (isset($_GET["time_min"])) {
+    if ($queryParams["time_min"] !== null) {
 
         $conditions[] = "r.cooking_time >= :time_min";
 
-        $params["time_min"] = $_GET["time_min"];
+        $params["time_min"] = (int)$queryParams["time_min"];
 
     }
 
-    if (isset($_GET["time_max"])) {
+    if ($queryParams["time_max"] !== null) {
 
         $conditions[] = "r.cooking_time <= :time_max";
 
-        $params["time_max"] = $_GET["time_max"];
+        $params["time_max"] = (int)$queryParams["time_max"];
 
     }
 
-    if (isset($_GET["price_min"])) {
+    if ($queryParams["price_min"] !== null) {
 
         $conditions[] = "r.price >= :price_min";
 
-        $params["price_min"] = $_GET["price_min"];
+        $params["price_min"] = (float)$queryParams["price_min"];
 
     }
 
-    if (isset($_GET["price_max"])) {
+    if ($queryParams["price_max"] !== null) {
 
         $conditions[] = "r.price <= :price_max";
 
-        $params["price_max"] = $_GET["price_max"];
+        $params["price_max"] = (float)$queryParams["price_max"];
 
     }
 
     $to_return = [
-        "page" => $_GET["page"],
+        "page" => $queryParams["page"],
         "conditions" => $conditions,
-        "params" => $params
+        "params" => $params,
+        "offset" => $offset,
+        "per_page" => $per_page
     ]; 
 
     $allowedSorts = [
         "newest_desc" => "r.created_at DESC, r.id DESC", 
         "newest_asc" => "r.created_at ASC, r.id ASC", 
         "time_asc" => "r.cooking_time ASC, r.id ASC", 
-        "time_desc" => "r.cooking_time DECS, r.id DESC"
+        "time_desc" => "r.cooking_time DESC, r.id DESC"
     ];
 
-    if (isset($_GET["sort"])) {
+    if ($queryParams["sort"] !== null) {
 
-        $to_return["sort"] = $allowedSorts[$_GET["sort"]];
+        $to_return["sort"] = $allowedSorts[$queryParams["sort"]];
 
     } else {
 
@@ -278,10 +297,11 @@ function pagination_data(
     array $data,
     int $recipesCount,
     array $recipes,
-    int $page
+    int $page,
+    int $per_page
 ) {
 
-    $last_page = ceil($recipesCount / $data["per_page"]);
+    $last_page = ceil($recipesCount / $per_page);
 
     if ($recipesCount === 0) {
         $last_page = 1;
@@ -294,7 +314,7 @@ function pagination_data(
     $nextPageUrl = "";
 
     if ($nextPage <= $last_page && $recipesCount !== 0) {
-        $nextPageUrl = $path . "/?page=" . $nextPage;
+        $nextPageUrl = $path . "/?page=" . $nextPage . "&";
 
     } else {
         $nextPageUrl = null;
@@ -305,41 +325,52 @@ function pagination_data(
     $prevPageUrl = "";
     
     if ($prevPage >= 1) {
-        $prevPageUrl = $path . "/?page=" . $prevPage;
+        $prevPageUrl = $path . "/?page=" . $prevPage . "&";
     } else {
         $prevPageUrl = null;
     }
 
-    if ($data["page"] > $last_page) {
+    if ($page > $last_page) {
 
         $recipes = [];
 
     }
 
-    $params = [
-        "page" => $page,
-        "per_page" => $data["per_page"],
-        "category_id" => $data["category_id"],
-        "difficulty" => $data["difficulty"],
-        "time_min" => $data["time_min"],
-        "time_max" => $data["time_max"],
-        "price_min" => $data["price_min"],
-        "price_max" => $data["price_max"],
-        "sort" => $_GET["sort"]
-    ];
+    $params = [];
+
+    foreach($data as $key => $value) {
+
+        $params[$key] = $value;
+
+    }
 
     $query = http_build_query($params);
 
+    $fullNextPageUrl = "";
+    $fullPrevPageUrl = "";
+
+    if ($nextPageUrl !== null) {
+
+        $fullNextPageUrl = $nextPageUrl . $query;
+
+    }
+
+    if ($prevPageUrl !== null) {
+
+        $fullPrevPageUrl = $prevPageUrl . $query;
+
+    }
+
     return [
-        "current_page" => $data["page"],
+        "current_page" => $page,
         "data" => $recipes,
-        "first_page_url" => $path . "/?page=1" . $query,
-        "last_page" => $last_page . $query,
-        "last_page_url" => $path . "/?page=" . $last_page . $query,
-        "next_page_url" => $nextPageUrl . $query,
+        "first_page_url" => $path . "?page=1&" . $query,
+        "last_page" => $last_page,
+        "last_page_url" => $path . "?page=" . $last_page . "&" . $query,
+        "next_page_url" => $fullNextPageUrl,
         "path" => $path,
-        "per_page" => $data["per_page"],
-        "prev_page_url" => $prevPageUrl . $query,
+        "per_page" => $per_page,
+        "prev_page_url" => $fullPrevPageUrl,
         "total" => $recipesCount
     ];
 
@@ -353,7 +384,10 @@ function get_recipe_images(
     $stmt = $pdo->prepare(
         "
             SELECT
-                image_path
+                id,
+                image_path,
+                thumbnail_path,
+                is_default
             FROM recipe_images
             WHERE
                 recipe_id = :recipe_id
@@ -370,13 +404,17 @@ function get_recipe_images(
 
     $images = $stmt->fetchAll();
 
-    if (!$images) {
+    return array_map(
+        fn(array $row): array => [
 
-        $images = [];
+            "id" => $row["id"],
+            "path" => $row["image_path"],
+            "thumbnail" => $row["thumbnail_path"],
+            "is_default" => (bool)$row["is_default"]
 
-    }
-
-    return $images;
+        ],
+        $images
+    );
 
 }
 
@@ -410,13 +448,13 @@ function get_recipe_ingridients(
     $rows = $stmt->fetchAll();
 
     return array_map(
-        fn(array $rows): array => [
+        fn(array $row): array => [
 
-            "id" => (int)$rows["id"],
-            "title" => $rows["title"],
+            "id" => (int)$row["id"],
+            "title" => $row["title"],
             "pivot" => [
-                "quantity" => (float)$rows["quantity"],
-                "unit" => $rows["unit"]
+                "quantity" => (float)$row["quantity"],
+                "unit" => $row["unit"]
             ]
         ],
         $rows
@@ -448,6 +486,8 @@ function get_recipe_steps(
         PDO::PARAM_INT
     );
 
+    $stmt->execute();
+
     $steps = $stmt->fetchAll();
 
     return array_map(
@@ -456,7 +496,7 @@ function get_recipe_steps(
             "id" => (int)$steps["id"],
             "title" => $steps["title"],
             "description" => $steps["description"],
-            "step_order" => (int)$steps["step_ordered"]
+            "order" => (int)$steps["step_order"]
 
         ],
         $steps
