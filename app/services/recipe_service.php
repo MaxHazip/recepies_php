@@ -86,7 +86,7 @@ function validate_params(
 
         $time_min_correct = true;
 
-        if (!filter_var($queryParams["time_min"], FILTER_VALIDATE_INT)) {
+        if (filter_var($queryParams["time_min"], FILTER_VALIDATE_INT) === false) {
 
             $errors["time_min"][] = "Time min is not a string";
             $time_min_correct = false;
@@ -104,7 +104,7 @@ function validate_params(
 
         $time_max_correct = true;
 
-        if (!filter_var($queryParams["time_max"], FILTER_VALIDATE_INT)) {
+        if (!filter_var($queryParams["time_max"], FILTER_VALIDATE_INT) === false) {
 
             $errors["time_max"][] = "Time max is not a string";
 
@@ -138,7 +138,7 @@ function validate_params(
 
         $price_min_correct = true;
 
-        if (!filter_var($queryParams["price_min"], FILTER_VALIDATE_FLOAT)) {
+        if (!filter_var($queryParams["price_min"], FILTER_VALIDATE_FLOAT) === false) {
 
             $price_min_correct = false;
 
@@ -158,7 +158,7 @@ function validate_params(
 
         $price_max_correct = true;
 
-        if (!filter_var($queryParams["price_max"], FILTER_VALIDATE_FLOAT)) {
+        if (!filter_var($queryParams["price_max"], FILTER_VALIDATE_FLOAT) === false) {
 
             $price_max_correct = false;
 
@@ -228,7 +228,7 @@ function get_params(
 
         $conditions[] = "r.difficulty = :difficulty";
 
-        $params["difficulty"] = (int)$queryParams["difficulty"];
+        $params["difficulty"] = $queryParams["difficulty"];
 
     }
 
@@ -298,7 +298,8 @@ function pagination_data(
     int $recipesCount,
     array $recipes,
     int $page,
-    int $per_page
+    int $per_page,
+    string $sort
 ) {
 
     $last_page = ceil($recipesCount / $per_page);
@@ -314,7 +315,7 @@ function pagination_data(
     $nextPageUrl = "";
 
     if ($nextPage <= $last_page && $recipesCount !== 0) {
-        $nextPageUrl = $path . "/?page=" . $nextPage . "&";
+        $nextPageUrl = $path . "?page=" . $nextPage . "&";
 
     } else {
         $nextPageUrl = null;
@@ -325,7 +326,7 @@ function pagination_data(
     $prevPageUrl = "";
     
     if ($prevPage >= 1) {
-        $prevPageUrl = $path . "/?page=" . $prevPage . "&";
+        $prevPageUrl = $path . "?page=" . $prevPage . "&";
     } else {
         $prevPageUrl = null;
     }
@@ -344,10 +345,12 @@ function pagination_data(
 
     }
 
+    $params = array_merge($params, ["sort" => $sort, "per_page" => $per_page]);
+
     $query = http_build_query($params);
 
-    $fullNextPageUrl = "";
-    $fullPrevPageUrl = "";
+    $fullNextPageUrl = null;
+    $fullPrevPageUrl = null;
 
     if ($nextPageUrl !== null) {
 
@@ -503,6 +506,64 @@ function get_recipe_steps(
     );
 }
 
+function time_formatting(
+    int $cooking_time
+) {
+
+    $cooking_hours = intdiv($cooking_time, 60);
+    $cooking_mins = $cooking_time % 60;
+
+    $formatted_hours = "";
+    $formatted_mins = "";
+
+    if ($cooking_hours !== 0) {
+
+        if (
+            $cooking_hours > 4 && $cooking_hours < 21 
+            || $cooking_hours % 10 > 4 && $cooking_hours % 10 <= 9 
+            || $cooking_hours % 10 == 0
+        ) {
+
+            $formatted_hours = $cooking_hours . " часов";
+
+        } else if ($cooking_hours % 10 === 1) {
+
+            $formatted_hours = $cooking_hours . " час"; 
+
+        } else if (in_array($cooking_hours % 10, [2, 3, 4])) {
+
+            $formatted_hours = $cooking_hours . " часа"; 
+
+        }
+
+    }
+
+    if ($cooking_mins !== 0) { 
+
+        if (
+            $cooking_mins > 4 && $cooking_mins < 21 
+            || $cooking_mins % 10 > 4 && $cooking_mins % 10 <= 9 
+            || $cooking_mins % 10 == 0
+        ) {
+    
+            $formatted_mins = $cooking_mins . " минут";
+    
+        } else if ($cooking_mins % 10 === 1) {
+    
+            $formatted_mins = $cooking_mins . " минута"; 
+    
+        } else if (in_array($cooking_mins % 10, [2, 3, 4])) {
+    
+            $formatted_mins = $cooking_mins . " минуты"; 
+    
+        }
+
+    }
+
+    return implode(" ", array_filter([$formatted_hours, $formatted_mins]));
+
+}
+
 function get_recipe_by_id(
     int $recipe_id,
     PDO $pdo
@@ -575,57 +636,7 @@ function get_recipe_by_id(
 
     $cooking_time = (int)$recipe["cooking_time"];
 
-    $cooking_hours = intdiv($cooking_time, 60);
-    $cooking_mins = $cooking_time % 60;
-
-    $formatted_hours = "";
-    $formatted_mins = "";
-
-    if ($cooking_hours !== 0) {
-
-        if (
-            $cooking_hours > 4 && $cooking_hours < 21 
-            || $cooking_hours % 10 > 4 && $cooking_hours % 10 <= 9 
-            || $cooking_hours % 10 == 0
-        ) {
-
-            $formatted_hours = $cooking_hours . "часов";
-
-        } else if ($cooking_hours % 10 === 1) {
-
-            $formatted_hours = $cooking_hours . "час"; 
-
-        } else if (in_array($cooking_hours % 10, [2, 3, 4])) {
-
-            $formatted_hours = $cooking_hours . "часа"; 
-
-        }
-
-    }
-
-    if ($cooking_mins !== 0) { 
-
-        if (
-            $cooking_mins > 4 && $cooking_mins < 21 
-            || $cooking_mins % 10 > 4 && $cooking_mins % 10 <= 9 
-            || $cooking_mins % 10 == 0
-        ) {
-    
-            $formatted_mins = $cooking_mins . "минут";
-    
-        } else if ($cooking_mins % 10 === 1) {
-    
-            $formatted_mins = $cooking_mins . "минута"; 
-    
-        } else if (in_array($cooking_mins % 10, [2, 3, 4])) {
-    
-            $formatted_mins = $cooking_mins . "минуты"; 
-    
-        }
-
-    }
-
-    $formatted_time = implode(" ", array_filter([$formatted_hours, $formatted_mins]));
+    $formatted_time = time_formatting($cooking_time);
 
     return [
         "id" => (int)$recipe["id"],
@@ -642,7 +653,9 @@ function get_recipe_by_id(
         "ingredients" => $ingridients,
         "steps" => $steps,
         "formatted_time" => $formatted_time,
-        "created_at" => $recipe["created_at"]
+        "created_at" => new DateTimeImmutable(
+            $recipe["created_at"]
+        )->format(DateTimeInterface::ATOM),
     ];
 
 }

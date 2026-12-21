@@ -60,6 +60,7 @@ if (
             "
                 SELECT
                     r.id AS id,
+                    c.id AS category_id
                     c.name AS category,
                     r.title,
                     r.description,
@@ -68,8 +69,6 @@ if (
                     r.price,
                     r.created_at,
                     r.updated_at,
-                    ri.original_path,
-                    ri.image_path,
                     ri.thumbnail_path
                 FROM recipes AS r
                 INNER JOIN categories AS c
@@ -101,7 +100,7 @@ if (
         );
 
         $stmt->bindValue(
-            ":offest",
+            ":offset",
             $forSelect["offset"],
             PDO::PARAM_INT
         );
@@ -109,6 +108,28 @@ if (
         $stmt->execute();
 
         $recipes = $stmt->fetchAll();
+
+        $recipes = array_map(
+            fn(array $row): array => [
+
+                "id" => (int)$row["id"],
+                "category" => [
+                    "id" => $row["category_id"],
+                    "name" => $row["category"]
+                ],
+                "title" => $row["title"],
+                "description" => $row["description"],
+                "cooking_time" => (int)$row["cooking_time"],
+                "difficulty" => $row["difficulty"],
+                "price" => (float)$row["price"],
+                "created_at" => new DateTimeImmutable(
+                    $row["created_at"]
+                )->format(DateTimeInterface::ATOM),
+                "formatted_time" => time_formatting($row["cooking_time"]),
+                "default_image" => $row["thumbnail_path"]
+            ],
+            $recipes
+        );
 
         $stmtCount = $pdo->prepare(
             "
@@ -141,7 +162,8 @@ if (
             recipesCount: $recipesCount, 
             recipes: $recipes, 
             page: $forSelect["page"],
-            per_page: $forSelect["per_page"]
+            per_page: $forSelect["per_page"],
+            sort: $sort
         );
 
         sendjson(
@@ -190,3 +212,10 @@ if (
 
 
 }
+
+sendjson(
+    message: [
+        "message" => "Неверный адрес" 
+    ],
+    code: 404
+);
