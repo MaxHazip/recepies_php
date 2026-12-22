@@ -60,7 +60,7 @@ if (
             "
                 SELECT
                     r.id AS id,
-                    c.id AS category_id
+                    c.id AS category_id,
                     c.name AS category,
                     r.title,
                     r.description,
@@ -68,7 +68,6 @@ if (
                     r.difficulty,
                     r.price,
                     r.created_at,
-                    r.updated_at,
                     ri.thumbnail_path
                 FROM recipes AS r
                 INNER JOIN categories AS c
@@ -122,9 +121,7 @@ if (
                 "cooking_time" => (int)$row["cooking_time"],
                 "difficulty" => $row["difficulty"],
                 "price" => (float)$row["price"],
-                "created_at" => new DateTimeImmutable(
-                    $row["created_at"]
-                )->format(DateTimeInterface::ATOM),
+                "created_at" => format_datetime($row["created_at"]),
                 "formatted_time" => time_formatting($row["cooking_time"]),
                 "default_image" => $row["thumbnail_path"]
             ],
@@ -163,7 +160,7 @@ if (
             recipes: $recipes, 
             page: $forSelect["page"],
             per_page: $forSelect["per_page"],
-            sort: $sort
+            sort: $forSelect["query_sort"]
         );
 
         sendjson(

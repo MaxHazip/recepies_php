@@ -1,5 +1,13 @@
 <?php
 
+function format_datetime(string $datetime) {
+
+    return new DateTimeImmutable(
+        $datetime
+    )->format("Y-m-d\TH:i:s.u\Z");
+
+}
+
 function get_query_params() {
 
     return [
@@ -104,7 +112,7 @@ function validate_params(
 
         $time_max_correct = true;
 
-        if (!filter_var($queryParams["time_max"], FILTER_VALIDATE_INT) === false) {
+        if (filter_var($queryParams["time_max"], FILTER_VALIDATE_INT) === false) {
 
             $errors["time_max"][] = "Time max is not a string";
 
@@ -138,7 +146,7 @@ function validate_params(
 
         $price_min_correct = true;
 
-        if (!filter_var($queryParams["price_min"], FILTER_VALIDATE_FLOAT) === false) {
+        if (filter_var($queryParams["price_min"], FILTER_VALIDATE_FLOAT) === false) {
 
             $price_min_correct = false;
 
@@ -158,7 +166,7 @@ function validate_params(
 
         $price_max_correct = true;
 
-        if (!filter_var($queryParams["price_max"], FILTER_VALIDATE_FLOAT) === false) {
+        if (filter_var($queryParams["price_max"], FILTER_VALIDATE_FLOAT) === false) {
 
             $price_max_correct = false;
 
@@ -281,10 +289,12 @@ function get_params(
 
     if ($queryParams["sort"] !== null) {
 
+        $to_return["query_sort"] = $queryParams["sort"];
         $to_return["sort"] = $allowedSorts[$queryParams["sort"]];
 
     } else {
 
+        $to_return["query_sort"] = "newest_desc";
         $to_return["sort"] = $allowedSorts["newest_desc"];
 
     }
@@ -653,9 +663,7 @@ function get_recipe_by_id(
         "ingredients" => $ingridients,
         "steps" => $steps,
         "formatted_time" => $formatted_time,
-        "created_at" => new DateTimeImmutable(
-            $recipe["created_at"]
-        )->format(DateTimeInterface::ATOM),
+        "created_at" => format_datetime($recipe["created_at"]),
     ];
 
 }
