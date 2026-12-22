@@ -29,6 +29,16 @@ if (
     require __DIR__ . "/recipes.php";
     return true;
 
+} else if (
+    preg_match(
+        "#^/recipe-api/favorites#",
+        $path
+    )
+) {
+
+    require __DIR__ . "/favorites.php";
+    return true;
+
 }
 
 sendjson(

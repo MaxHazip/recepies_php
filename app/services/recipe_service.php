@@ -1,13 +1,5 @@
 <?php
 
-function format_datetime(string $datetime) {
-
-    return new DateTimeImmutable(
-        $datetime
-    )->format("Y-m-d\TH:i:s.u\Z");
-
-}
-
 function get_query_params() {
 
     return [
@@ -514,64 +506,6 @@ function get_recipe_steps(
         ],
         $steps
     );
-}
-
-function time_formatting(
-    int $cooking_time
-) {
-
-    $cooking_hours = intdiv($cooking_time, 60);
-    $cooking_mins = $cooking_time % 60;
-
-    $formatted_hours = "";
-    $formatted_mins = "";
-
-    if ($cooking_hours !== 0) {
-
-        if (
-            $cooking_hours > 4 && $cooking_hours < 21 
-            || $cooking_hours % 10 > 4 && $cooking_hours % 10 <= 9 
-            || $cooking_hours % 10 == 0
-        ) {
-
-            $formatted_hours = $cooking_hours . " часов";
-
-        } else if ($cooking_hours % 10 === 1) {
-
-            $formatted_hours = $cooking_hours . " час"; 
-
-        } else if (in_array($cooking_hours % 10, [2, 3, 4])) {
-
-            $formatted_hours = $cooking_hours . " часа"; 
-
-        }
-
-    }
-
-    if ($cooking_mins !== 0) { 
-
-        if (
-            $cooking_mins > 4 && $cooking_mins < 21 
-            || $cooking_mins % 10 > 4 && $cooking_mins % 10 <= 9 
-            || $cooking_mins % 10 == 0
-        ) {
-    
-            $formatted_mins = $cooking_mins . " минут";
-    
-        } else if ($cooking_mins % 10 === 1) {
-    
-            $formatted_mins = $cooking_mins . " минута"; 
-    
-        } else if (in_array($cooking_mins % 10, [2, 3, 4])) {
-    
-            $formatted_mins = $cooking_mins . " минуты"; 
-    
-        }
-
-    }
-
-    return implode(" ", array_filter([$formatted_hours, $formatted_mins]));
-
 }
 
 function get_recipe_by_id(
