@@ -19,6 +19,8 @@ if (
 
     if (!in_array($method, $favorites_allowed_methods, true)) {
 
+        header("Allow: " . join(", ", $favorites_allowed_methods));
+
         sendjson(
             [
                 "message" => "Method not allowed"
@@ -74,9 +76,7 @@ if (
         );
 
         sendjson(
-            [
-                $favRecipes
-            ],
+            $favRecipes,
             200
         );
 
@@ -91,6 +91,8 @@ if (
 ) {
 
     if (!in_array($method, $favorite_allowed_methods, true)) {
+
+        header("Allow: " . join(", ", $favorite_allowed_methods));
 
         sendjson(
             [
@@ -109,7 +111,7 @@ if (
         if ($validated["errors"]) {
             sendjson(
                 [
-                    "message" => "Invalid Fields",
+                    "message" => "Invalid fields",
                     "errors" => $validated["errors"]
                 ],
                 422

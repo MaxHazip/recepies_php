@@ -11,6 +11,12 @@ function validate_recipe_id(
     if ($recipe_id === null || $recipe_id === []) {
 
         $errors["recipe_id"][] = "Нет id рецепта";
+        $recipe_id = null;
+
+    } else if (!is_int($recipe_id) && !is_string($recipe_id)) {
+
+        $errors["recipe_id"][] = "id рецепта не в формате целого числа";
+        $recipe_id = null;
 
     } else {
 
@@ -19,10 +25,12 @@ function validate_recipe_id(
         if ($recipe_id === false) {
 
             $errors["recipe_id"][] = "id рецепта не в формате целого числа";
+            $recipe_id = null;
 
         } else if ($recipe_id < 1) {
 
             $errors["recipe_id"][] = "id рецепта меньше нуля";
+            $recipe_id = null;
 
         }
     
@@ -75,7 +83,7 @@ function add_recipe_to_favorites(
 
         sendjson(
             [
-                "message" => "Рецепта несуществует"
+                "message" => "Recipe not found"
             ],
             404
         );
@@ -113,7 +121,7 @@ function add_recipe_to_favorites(
 
             sendjson(
                 [
-                    "message" => "Этот рецепт уже в любымых"
+                    "message" => "Recipe already in favorites"
                 ],
                 409
             );
