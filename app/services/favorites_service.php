@@ -3,12 +3,12 @@
 use const Dom\VALIDATION_ERR;
 
 function validate_recipe_id(
-    string $recipe_id
+    mixed $recipe_id
 ) {
 
     $errors = [];
 
-    if ($recipe_id === null) {
+    if ($recipe_id === null || $recipe_id === []) {
 
         $errors["recipe_id"][] = "Нет id рецепта";
 
@@ -35,11 +35,52 @@ function validate_recipe_id(
 
 }
 
+function is_recipe_exists(
+    int $recipe_id,
+    PDO $pdo
+) {
+
+    $stmt = $pdo->prepare(
+        "
+            SELECT 1
+            FROM recipes
+            WHERE recipes.id = :recipe_id
+                AND deleted_at IS NULL
+        "
+    );
+
+    $stmt->bindValue(
+        ":recipe_id",
+        $recipe_id,
+        PDO::PARAM_INT
+    );
+
+    $stmt->execute();
+
+    $result = (bool)$stmt->fetchColumn();
+
+    return $result;
+
+}
+
 function add_recipe_to_favorites(
     PDO $pdo,
     int $recipe_id,
     int $user_id
 ) {
+
+    $is_recipe_exists = is_recipe_exists(recipe_id: $recipe_id, pdo: $pdo);
+
+    if (!$is_recipe_exists) {
+
+        sendjson(
+            [
+                "message" => "Рецепта несуществует"
+            ],
+            404
+        );
+
+    }
 
     $stmt = $pdo->prepare(
         "
@@ -60,7 +101,37 @@ function add_recipe_to_favorites(
         PDO::PARAM_INT
     );
 
-    $stmt->execute();
+    try {
+
+        $stmt->execute();
+
+    } catch (PDOException $exc) {
+
+        $code = $exc->errorInfo[1] ?? null;
+
+        if ($code === 1062) {
+
+            sendjson(
+                [
+                    "message" => "Этот рецепт уже в любымых"
+                ],
+                409
+            );
+
+        } else {
+
+            error_log($exc->getMessage());
+
+            sendjson(
+                [
+                    "message" => "Internal server error"
+                ],
+                500
+            );
+
+        }
+
+    }
 
 }
 
@@ -112,12 +183,13 @@ function get_favorite_recipes(
                 ri.thumbnail_path,
                 f.favorited_at
             FROM recipes AS r
-            INNER JOIN recipe_images AS ri
+            LEFT JOIN recipe_images AS ri
                 ON ri.recipe_id = r.id
                 AND ri.is_default = 1
             INNER JOIN favorites AS f
                 ON f.recipe_id = r.id
                 AND f.user_id = :user_id
+            WHERE r.deleted_at IS NULL
         "
     );
 

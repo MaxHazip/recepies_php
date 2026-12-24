@@ -7,16 +7,17 @@ require_once __DIR__ . "/../services/favorites_service.php";
 
 $method = $_SERVER["REQUEST_METHOD"];
 
-$allowed_methods = ["POST", "DELETE", "GET"];
+$favorites_allowed_methods = ["POST", "GET"];
+$favorite_allowed_methods = ["DELETE"];
 
 if (
     preg_match(
-        "#^/recipe-api/favorites#",
+        "#^/recipe-api/favorites$#",
         $path
     )
 ) {
 
-    if (!in_array($method, $allowed_methods, true)) {
+    if (!in_array($method, $favorites_allowed_methods, true)) {
 
         sendjson(
             [
@@ -27,13 +28,7 @@ if (
 
     }
 
-    if (
-        $method === "POST"
-        &&  preg_match(
-            "#^/recipe-api/favorites$#",
-            $path
-        )
-    ) {
+    if ($method === "POST") {
 
         $currentUser = require_user(pdo: $pdo);
 
@@ -47,7 +42,7 @@ if (
 
             sendjson(
                 [
-                    "message" => "Invalid Fields",
+                    "message" => "Invalid fields",
                     "errors" => $validated["errors"]
                 ],
                 422
@@ -58,7 +53,7 @@ if (
         add_recipe_to_favorites(
             pdo: $pdo, recipe_id: 
             $validated["recipe_id"], 
-            user_id: $currentUser["id"]
+            user_id: $currentUser["user_id"]
         );
 
         sendjson(
@@ -69,23 +64,49 @@ if (
             201
         );
 
-    } else if (
-        $method === "DELETE"
-        &&  preg_match(
-            "#^/recipe-api/favorites/([1-9][0-9]*)$#",
-            $path,
-            $matches
-        )
-    ) {
+    } else if ($method === "GET") {
 
         $currentUser = require_user(pdo: $pdo);
 
+        $favRecipes = get_favorite_recipes(
+            pdo: $pdo,
+            user_id: $currentUser["user_id"]
+        );
+
+        sendjson(
+            [
+                $favRecipes
+            ],
+            200
+        );
+
+    }
+
+} else if (
+    preg_match(
+        "#^/recipe-api/favorites/([1-9][0-9]*)$#",
+        $path,
+        $matches
+    )
+) {
+
+    if (!in_array($method, $favorite_allowed_methods, true)) {
+
+        sendjson(
+            [
+                "message" => "Method not allowed"
+            ],
+            405
+        );
+
+    }
+
+    if ($method === "DELETE") {
+
+        $currentUser = require_user(pdo: $pdo);
         $recipe_id = $matches[1];
-
         $validated = validate_recipe_id($recipe_id);
-
         if ($validated["errors"]) {
-
             sendjson(
                 [
                     "message" => "Invalid Fields",
@@ -93,17 +114,13 @@ if (
                 ],
                 422
             );
-
         }
-
         $recipe_id = $validated["recipe_id"];
-
         $deleted_count = delete_recipe_from_favorites(
             pdo: $pdo, 
             recipe_id: $recipe_id,
-            user_id: $currentUser["id"] 
+            user_id: $currentUser["user_id"] 
         );
-
         if ($deleted_count === 0) {
             sendjson(
                 [
@@ -112,7 +129,6 @@ if (
                 404
             );
         }
-
         sendjson(
             [
                 "success" => true,
@@ -121,28 +137,15 @@ if (
             200
         );
 
-    } else if (
-        $method === "GET"
-        && preg_match(
-            "#^/recipe-api/favorites/$#",
-            $path
-        )
-    ) {
-
-        $currentUser = require_user(pdo: $pdo);
-
-        $favRecipes = get_favorite_recipes(
-            pdo: $pdo,
-            user_id: $currentUser["id"]
-        );
-
-        sendjson(
-            [
-                "data" => $favRecipes
-            ],
-            200
-        );
-
     }
+
+} else {
+
+    sendjson(
+        [
+            "message" => "Маршрут не найден"
+        ],
+        404
+    );
 
 }
