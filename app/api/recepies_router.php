@@ -1,14 +1,11 @@
 <?php
 
+/** @var string $path */
+
 require_once __DIR__ . "/../core/helper.php";
 require_once __DIR__ . "/../core/security.php";
 
 date_default_timezone_set("UTC");
-
-$path = parse_url(
-    $_SERVER["REQUEST_URI"],
-    PHP_URL_PATH
-);
 
 if (
     $path == "/recipe-api/register" || $path == "/recipe-api/auth"

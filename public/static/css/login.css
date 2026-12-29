@@ -1,0 +1,21 @@
+.login-conianer {
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+
+}
+
+#admin-login-form {
+
+    display: flex;
+    flex-direction: column;
+
+}
+
+#admin-login-form input {
+
+    margin-bottom: 1rem;
+
+}

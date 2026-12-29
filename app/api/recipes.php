@@ -1,5 +1,7 @@
 <?php
 
+/** @var string $path */
+
 require_once __DIR__ . "/../core/helper.php";
 require_once __DIR__ . "/recepies_router.php";
 require_once __DIR__ . "/../core/database.php";
