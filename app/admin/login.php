@@ -1,6 +1,6 @@
 <?php
 
-require_once __DIR__ . "/../core/session.php";
+
 
 $method = $_SERVER["REQUEST_METHOD"];
 
@@ -17,8 +17,6 @@ if (
     if (
         $method === "GET"
     ) {
-
-        initializeSession();
 
         require __DIR__ . "/../templates/login.html";
         exit;

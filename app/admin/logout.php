@@ -23,14 +23,13 @@ if (
 
     } 
 
-    header("Allow: " . join(", ", $allowedMethods));
-
-    sendjson(
-        [
-            "message" => "Method now allowed"
-        ],
-        405
-    );
-
 }
 
+header("Allow: " . join(", ", $allowedMethods));
+
+sendjson(
+    [
+        "message" => "Method now allowed"
+    ],
+    405
+);
